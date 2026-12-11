@@ -1,0 +1,12 @@
+# Súbory miesta z Roblox Studia (mapa a modely žijú v Team Create, nie v Gite)
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+
+# Generované nástrojmi
+sourcemap.json
+
+# Systémové
+.DS_Store
+Thumbs.db
