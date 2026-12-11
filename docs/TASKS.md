@@ -22,8 +22,8 @@ A aj B môžu pracovať naraz a nikto nemusí čakať na druhého:
 | A-001 | Odsúhlasiť `docs/CONTRACT.md` (alebo navrhnúť zmeny) | ČAKÁ | — |
 | A-001 | Vytvoriť hru Poopy Bird Game 6 (vlastník = kamarát), Team Create, dať B právo Edit | ČAKÁ | — |
 | A-001 | 3 dočasné autá v `Workspace/Vehicles` (stačia farebné Party) s tagom `Car` a atribútmi `VehicleId`, `PointValue` | ČAKÁ | — |
-| A-002 | Vybrať výrez Nového Mesta nad Váhom v OSM (~600 × 600 m), rozdeliť na dlaždice A1, A2… | ČAKÁ | — |
-| A-003 | Dlaždica A1: panelákové bloky, cesty, parkovisko, 5–10 spawnov `PlayerSpawn` | ČAKÁ | A-002 |
+| A-002 | Vybrať výrez Nového Mesta nad Váhom v OSM (~600 × 600 m), rozdeliť na dlaždice A1, A2… | NAPÍSANÉ (urobil B v B-018: sídlisko Malinovského) | — |
+| A-003 | Dlaždica A1: panelákové bloky, cesty, parkovisko, 5–10 spawnov `PlayerSpawn` | NAPÍSANÉ (generovaná, B-018) – A ju môže vizuálne vylepšiť | vloženie do Studia |
 | A-004 | Model holuba podľa zmluvy (`Body`, `LeftWing`, `RightWing`, `Beak`, atribút `Species`) | ČAKÁ | — |
 | A-005 | Animácie holuba: `Idle`, `Fly`, `Land`, `Fall`, `Shoot` | ČAKÁ | A-004 |
 | A-006 | Detailnejšie autá (3 typy) ako znovupoužiteľné modely | ČAKÁ | A-003 |
@@ -52,6 +52,7 @@ A aj B môžu pracovať naraz a nikto nemusí čakať na druhého:
 | B-015 | Denné úlohy a achievementy | ČAKÁ | B-011 otestované |
 | B-016 | Mobilné rozloženie tlačidiel podľa testu v emulátore | ČAKÁ | B-012 |
 | B-017 | `BirdConfig`: zoznam druhov vtákov vrátane sojky (iba kozmetika, rovnaké schopnosti) | NAPÍSANÉ | — |
+| B-018 | Mapa Nové Mesto nad Váhom A1 generovaná z OSM (`tools/mapgen`, `maps/NoveMesto_A1.rbxmx`) | NAPÍSANÉ | vloženie a test v Studiu |
 
 ## Návrhy zmien zmluvy
 
