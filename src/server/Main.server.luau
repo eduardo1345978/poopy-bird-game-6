@@ -48,4 +48,4 @@ end
 runStep("Init")
 runStep("Start")
 
-print(`[Server] BIRDPOCALYPSE beží – služieb: {#order}`)
+print(`[Server] Poopy Bird Game 6 beží – služieb: {#order}`)
