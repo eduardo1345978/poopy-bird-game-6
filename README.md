@@ -1,8 +1,8 @@
-# BIRDPOCALYPSE
+# Poopy Bird Game 6
 
 Multiplayerová Roblox battle royale: hráči sú vtáky nad Novým Mestom nad Váhom, bombardujú autá a bojujú o titul posledného vtáka.
 
-Projektový plán a reporty: [BIRDPOCALYPSE – Projektový plán](https://claude.ai/artifact/BTq32yRxiLKZbzJkpdV5Sm)
+Projektový plán a reporty: [Poopy Bird Game 6 – Projektový plán](https://claude.ai/artifact/BTq32yRxiLKZbzJkpdV5Sm)
 
 ## Čo je v Gite a čo v Studiu
 
@@ -74,7 +74,7 @@ git push
 V Studiu daj **Play**. V okne Output musia byť riadky:
 
 ```
-[Server] BIRDPOCALYPSE beží – služieb: 1
+[Server] Poopy Bird Game 6 beží – služieb: 1
 [Client] pripravený – controllerov: 0
 ```
 

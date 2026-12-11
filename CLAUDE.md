@@ -1,4 +1,4 @@
-# Pravidlá pre AI vývojárov projektu BIRDPOCALYPSE
+# Pravidlá pre AI vývojárov projektu Poopy Bird Game 6
 
 Tento súbor si prečíta každá AI na začiatku každej session. Na projekte pracujú dve AI, každá s jedným človekom:
 

@@ -20,7 +20,7 @@ A aj B môžu pracovať naraz a nikto nemusí čakať na druhého:
 | --- | --- | --- | --- |
 | A-000 | **Stála úloha:** po každom zlúčení do `main` → `git pull`, `rojo serve`, Connect, Play, Output zapísať do reportu | ČAKÁ | Rojo nainštalované |
 | A-001 | Odsúhlasiť `docs/CONTRACT.md` (alebo navrhnúť zmeny) | ČAKÁ | — |
-| A-001 | Vytvoriť hru BIRDPOCALYPSE (vlastník = kamarát), Team Create, dať B právo Edit | ČAKÁ | — |
+| A-001 | Vytvoriť hru Poopy Bird Game 6 (vlastník = kamarát), Team Create, dať B právo Edit | ČAKÁ | — |
 | A-001 | 3 dočasné autá v `Workspace/Vehicles` (stačia farebné Party) s tagom `Car` a atribútmi `VehicleId`, `PointValue` | ČAKÁ | — |
 | A-002 | Vybrať výrez Nového Mesta nad Váhom v OSM (~600 × 600 m), rozdeliť na dlaždice A1, A2… | ČAKÁ | — |
 | A-003 | Dlaždica A1: panelákové bloky, cesty, parkovisko, 5–10 spawnov `PlayerSpawn` | ČAKÁ | A-002 |
