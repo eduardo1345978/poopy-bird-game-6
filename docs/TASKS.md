@@ -28,6 +28,8 @@ A aj B môžu pracovať naraz a nikto nemusí čakať na druhého:
 | A-005 | Animácie holuba: `Idle`, `Fly`, `Land`, `Fall`, `Shoot` | ČAKÁ | A-004 |
 | A-006 | Detailnejšie autá (3 typy) ako znovupoužiteľné modely | ČAKÁ | A-003 |
 | A-007 | Efekt dopadu „bomby“ (častica + fľak) v `ReplicatedStorage/Assets/VFX` | ČAKÁ | — |
+| A-008 | Model **sojky** `Assets/Birds/Jay` (atribút `Species = "Jay"`, rovnaké časti a animácie ako holub). Vzhľad: ružovohnedé telo, modro-čierne pruhované pierka na krídlach, biely zadok, čierne „fúzy“ pri zobáku. Farby sú v `BirdConfig` | ČAKÁ | A-004 (holub ako vzor) |
+| A-009 | Modely ostatných druhov podľa `BirdConfig.Order` (vrana, havran, straka, čajka) | ČAKÁ | A-004 |
 
 ## Vývojár B – Gameplay & Engineering
 
@@ -49,9 +51,11 @@ A aj B môžu pracovať naraz a nikto nemusí čakať na druhého:
 | B-014 | Obchod s kozmetikou za mince (skiny, farby peria) | ČAKÁ | B-012, modely od A |
 | B-015 | Denné úlohy a achievementy | ČAKÁ | B-011 otestované |
 | B-016 | Mobilné rozloženie tlačidiel podľa testu v emulátore | ČAKÁ | B-012 |
+| B-017 | `BirdConfig`: zoznam druhov vtákov vrátane sojky (iba kozmetika, rovnaké schopnosti) | NAPÍSANÉ | — |
 
 ## Návrhy zmien zmluvy
 
 | Návrh | Od | Stav |
 | --- | --- | --- |
 | V `Workspace/Lobby` je SpawnLocation mimo arény (tam sa rodia mŕtvi a noví hráči) | B-008 | ČAKÁ NA SÚHLAS |
+| Hodnoty atribútu `Species` a mená modelov v `Assets/Birds` = kľúče z `BirdConfig` (`Pigeon`, `Crow`, `Rook`, `Magpie`, `Jay`, `Seagull`) | B-017 | ČAKÁ NA SÚHLAS |
