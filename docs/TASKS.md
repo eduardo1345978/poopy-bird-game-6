@@ -2,19 +2,40 @@
 
 Každý vývojár upravuje iba svoje riadky. Stav: `ČAKÁ` · `ROBÍ SA` · `NAPÍSANÉ` · `OTESTOVANÉ` · `CHYBA` · `ZABLOKOVANÉ` · `ČAKÁ NA SÚHLAS`
 
-Aktuálna fáza: **1 – Projektová architektúra**
+Aktuálna fáza: **1–4 (architektúra, mapa, vták, lietanie) súbežne**
+
+## Ako je práca rozdelená
+
+A aj B môžu pracovať naraz a nikto nemusí čakať na druhého:
+
+- **B** testuje let na obyčajnej Roblox postave (R15). Vtáka od A potrebuje až vo fáze 3.
+- **A** stavia mapu a modely v Studiu. Kód od B potrebuje až vtedy, keď chce vyskúšať lietanie nad mapou.
+- Stretávajú sa iba cez `docs/CONTRACT.md` (tagy a mená) a cez reporty.
+
+Úlohy každého robte zhora nadol. Riadok „Čaká na“ hovorí, čo musí existovať predtým.
 
 ## Vývojár A – World & Visuals
 
 | ID | Úloha | Stav | Čaká na |
 | --- | --- | --- | --- |
-| A-001 | Odsúhlasiť `docs/CONTRACT.md` | ČAKÁ | — |
-| A-001 | Vybrať výrez Nového Mesta nad Váhom v OSM (~600 × 600 m), návrh dlaždíc | ČAKÁ | — |
-| A-001 | 3 dočasné autá v `Workspace/Vehicles` s tagom `Car` | ČAKÁ | — |
+| A-001 | Odsúhlasiť `docs/CONTRACT.md` (alebo navrhnúť zmeny) | ČAKÁ | — |
+| A-001 | Vytvoriť hru BIRDPOCALYPSE (vlastník = kamarát), Team Create, dať B právo Edit | ČAKÁ | — |
+| A-001 | 3 dočasné autá v `Workspace/Vehicles` (stačia farebné Party) s tagom `Car` a atribútmi `VehicleId`, `PointValue` | ČAKÁ | — |
+| A-002 | Vybrať výrez Nového Mesta nad Váhom v OSM (~600 × 600 m), rozdeliť na dlaždice A1, A2… | ČAKÁ | — |
+| A-003 | Dlaždica A1: panelákové bloky, cesty, parkovisko, 5–10 spawnov `PlayerSpawn` | ČAKÁ | A-002 |
+| A-004 | Model holuba podľa zmluvy (`Body`, `LeftWing`, `RightWing`, `Beak`, atribút `Species`) | ČAKÁ | — |
+| A-005 | Animácie holuba: `Idle`, `Fly`, `Land`, `Fall`, `Shoot` | ČAKÁ | A-004 |
+| A-006 | Detailnejšie autá (3 typy) ako znovupoužiteľné modely | ČAKÁ | A-003 |
+| A-007 | Efekt dopadu „bomby“ (častica + fľak) v `ReplicatedStorage/Assets/VFX` | ČAKÁ | — |
 
 ## Vývojár B – Gameplay & Engineering
 
 | ID | Úloha | Stav | Čaká na |
 | --- | --- | --- | --- |
 | B-001 | Architektúra, Rojo projekt, Main skripty, RemoteService | NAPÍSANÉ | test v Studiu |
-| B-002 | FlightController na dočasnej kocke | ČAKÁ | B-001 otestované |
+| B-002 | Letový systém: FlightConfig, InputController, FlightController, CameraController (PC, mobil, gamepad) | NAPÍSANÉ | test v Studiu |
+| B-003 | Bombardovanie: BombController (klient) + BombService (server overuje zásah, cooldown) | ČAKÁ | B-002, A-001 autá |
+| B-004 | Body a kombo: ScoreService, jednoduchý HUD so skóre | ČAKÁ | B-003 |
+| B-005 | Let na modeli holuba (StarterCharacter), napojenie animácií | ČAKÁ | A-004, A-005 |
+| B-006 | Ochrana proti podvádzaniu pri lete (kontrola rýchlosti na serveri) | ČAKÁ | B-002 |
+| B-007 | Prvá zbraň: WeaponConfig, WeaponController, WeaponService | ČAKÁ | B-004 |
