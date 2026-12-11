@@ -2,18 +2,22 @@
 -- InputController (ModuleScript)
 -- Umiestnenie: StarterPlayer/StarterPlayerScripts/Client/Controllers/InputController
 --
--- Jedno miesto pre všetky ovládače: klávesnica, mobil, gamepad.
+-- Jedno miesto pre všetky ovládače: klávesnica, myš, mobil, gamepad.
 -- Ostatné controllery sa nepýtajú „je stlačený Space?“, ale „chce hráč stúpať?“.
--- Vďaka tomu zmena klávesu znamená zmenu jedného riadku tu.
+-- Zmena klávesu je potom zmena jedného riadku tu.
 --
--- Pohyb (WASD / mobilný joystick / ľavá páčka) berieme z Roblox PlayerModule,
--- ktorý už podporuje všetky zariadenia. Tlačidlá pridávame cez ContextActionService:
--- ten na mobile sám vytvorí dotykové tlačidlo.
+-- Dva druhy akcií:
+--   - „držané“ (Ascend, Descend, Boost): pýtaš sa IsHeld(...)
+--   - „stlačené“ (ToggleFly, DropBomb, Fire, Reload): registruješ OnPressed(...)
+--
+-- Pohyb (WASD / mobilný joystick / ľavá páčka) berieme z Roblox PlayerModule.
+-- Tlačidlá pridávame cez ContextActionService – ten na mobile sám vytvorí dotykové tlačidlo.
 
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 
-export type Action = "Ascend" | "Descend" | "Boost"
+export type HoldAction = "Ascend" | "Descend" | "Boost"
+export type PressAction = "ToggleFly" | "DropBomb" | "Fire" | "Reload"
 
 local InputController = {}
 
@@ -23,10 +27,21 @@ local held: { [string]: boolean } = {
 	Boost = false,
 }
 
-local toggleFlyListeners: { () -> () } = {}
+local pressListeners: { [string]: { () -> () } } = {
+	ToggleFly = {},
+	DropBomb = {},
+	Fire = {},
+	Reload = {},
+}
+
 local controls: any = nil
 
-local function bindHold(action: Action, title: string, position: UDim2, sink: boolean, ...: Enum.KeyCode)
+-- Pozícia dotykového tlačidla: odsadenie od pravého dolného rohu obrazovky
+local function corner(x: number, y: number): UDim2
+	return UDim2.new(1, -x, 1, -y)
+end
+
+local function bindHold(action: HoldAction, title: string, position: UDim2, sink: boolean, ...: Enum.KeyCode)
 	ContextActionService:BindAction(action, function(_, inputState)
 		if inputState == Enum.UserInputState.Begin then
 			held[action] = true
@@ -40,8 +55,20 @@ local function bindHold(action: Action, title: string, position: UDim2, sink: bo
 	ContextActionService:SetPosition(action, position)
 end
 
+local function bindPress(action: PressAction, title: string, position: UDim2, ...: Enum.KeyCode | Enum.UserInputType)
+	ContextActionService:BindAction(action, function(_, inputState)
+		if inputState == Enum.UserInputState.Begin then
+			for _, listener in pressListeners[action] do
+				task.spawn(listener)
+			end
+		end
+		return Enum.ContextActionResult.Sink
+	end, true, ...)
+	ContextActionService:SetTitle(action, title)
+	ContextActionService:SetPosition(action, position)
+end
+
 function InputController.Init()
-	-- PlayerModule je Roblox skript, ktorý číta WASD, joystick aj páčku
 	local playerScripts = Players.LocalPlayer:WaitForChild("PlayerScripts")
 	local ok, playerModule = pcall(function()
 		return require(playerScripts:WaitForChild("PlayerModule") :: ModuleScript) :: any
@@ -52,21 +79,16 @@ function InputController.Init()
 		warn("[InputController] PlayerModule sa nenačítal – pohyb nebude fungovať")
 	end
 
-	-- Pozície dotykových tlačidiel (iba na mobile) – vpravo nad tlačidlom skoku
-	bindHold("Ascend", "Hore", UDim2.new(1, -170, 1, -230), false, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
-	bindHold("Descend", "Dole", UDim2.new(1, -95, 1, -230), true, Enum.KeyCode.Q, Enum.KeyCode.LeftControl, Enum.KeyCode.ButtonB)
-	bindHold("Boost", "Boost", UDim2.new(1, -245, 1, -160), true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonR2)
+	-- Mobilné tlačidlá sú v mriežke vľavo nad tlačidlom skoku (pravý dolný roh).
+	-- Ak budú prekážať, uprav čísla v corner(x, y).
+	bindHold("Ascend", "Hore", corner(95, 200), false, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
+	bindHold("Descend", "Dole", corner(170, 200), true, Enum.KeyCode.Q, Enum.KeyCode.LeftControl, Enum.KeyCode.ButtonB)
+	bindHold("Boost", "Boost", corner(320, 130), true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
 
-	ContextActionService:BindAction("ToggleFly", function(_, inputState)
-		if inputState == Enum.UserInputState.Begin then
-			for _, listener in toggleFlyListeners do
-				task.spawn(listener)
-			end
-		end
-		return Enum.ContextActionResult.Sink
-	end, true, Enum.KeyCode.F, Enum.KeyCode.ButtonY)
-	ContextActionService:SetTitle("ToggleFly", "Let")
-	ContextActionService:SetPosition("ToggleFly", UDim2.new(1, -245, 1, -230))
+	bindPress("ToggleFly", "Let", corner(245, 200), Enum.KeyCode.F, Enum.KeyCode.ButtonY)
+	bindPress("DropBomb", "Bomba", corner(245, 130), Enum.KeyCode.E, Enum.KeyCode.ButtonL2)
+	bindPress("Fire", "Strel", corner(170, 130), Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
+	bindPress("Reload", "Nabi", corner(320, 200), Enum.KeyCode.R, Enum.KeyCode.ButtonX)
 end
 
 function InputController.Start() end
@@ -79,13 +101,18 @@ function InputController.GetMoveVector(): Vector3
 	return Vector3.zero
 end
 
-function InputController.IsHeld(action: Action): boolean
+function InputController.IsHeld(action: HoldAction): boolean
 	return held[action] == true
 end
 
--- Zaregistruje funkciu, ktorá sa zavolá pri stlačení F / tlačidla „Let“
+-- Zaregistruje funkciu, ktorá sa zavolá pri každom stlačení akcie
+function InputController.OnPressed(action: PressAction, listener: () -> ())
+	table.insert(pressListeners[action], listener)
+end
+
+-- Spätná kompatibilita s B-002
 function InputController.OnToggleFly(listener: () -> ())
-	table.insert(toggleFlyListeners, listener)
+	InputController.OnPressed("ToggleFly", listener)
 end
 
 return InputController

@@ -27,7 +27,23 @@ Prípona súboru určuje typ skriptu:
 - `Meno.client.luau` → **LocalScript** (beží u hráča)
 - `Meno.luau` → **ModuleScript** (knižnica, ktorú iné skripty načítajú cez `require`)
 
-## Prvé nastavenie (raz na každom počítači)
+## Kto synchronizuje kód do Studia
+
+**Rojo spúšťa iba Vývojár A** (vlastník hry). Keďže pracujete v jednej hre cez Team Create, kód, ktorý A nahrá cez Rojo, vidí v Studiu hneď aj B. Rojo nesmú bežať u dvoch ľudí naraz, inak by si prepisovali skripty.
+
+Postup po každom zlúčení Pull Requestu do `main`:
+
+```bash
+git checkout main
+git pull
+rojo serve
+```
+
+V Studiu: Plugins → Rojo → **Connect**. Keď sa skripty objavia, Rojo môžeš zastaviť (Disconnect, v termináli Ctrl+C).
+
+Kto chce niečo vyskúšať skôr, môže skript skopírovať do Studia ručne (ModuleScript s rovnakým menom na rovnakom mieste). Pri ďalšej synchronizácii ho Rojo prepíše verziou z Gitu.
+
+## Prvé nastavenie (raz, u Vývojára A)
 
 1. Nainštaluj [Git](https://git-scm.com) a [VS Code](https://code.visualstudio.com).
 2. Nainštaluj [Rokit](https://github.com/rojo-rbx/rokit) (správca nástrojov) a v priečinku projektu spusti `rokit install`. Nainštaluje Rojo v správnej verzii z `rokit.toml`.

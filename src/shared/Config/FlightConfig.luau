@@ -29,6 +29,11 @@ local FlightConfig = {
 	FovBase = 70, -- zorný uhol pri státí
 	FovMax = 95, -- zorný uhol pri maximálnej rýchlosti
 	FovSmoothing = 6,
+
+	-- Anti-cheat (kontroluje server v AntiCheatService)
+	AntiCheatInterval = 0.5, -- ako často server meria rýchlosť (sekundy)
+	AntiCheatTolerance = 1.4, -- povolená rezerva nad MaxSpeed (lag, náraz, výbuch)
+	AntiCheatStrikes = 3, -- koľko meraní po sebe musí byť podozrivých, než zasiahne
 }
 
 return FlightConfig

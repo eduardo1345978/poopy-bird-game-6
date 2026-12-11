@@ -5,14 +5,27 @@
 -- Jediný zoznam všetkých sieťových správ medzi klientom a serverom.
 -- Server podľa neho Remotes vytvorí, klient podľa neho na ne čaká.
 -- Novú správu pridávaš IBA sem, nikde inde.
+--
+-- Smer šípky: kto správu posiela -> kto ju dostáva.
 
 local RemoteNames = {
-	-- RemoteEvent: jednosmerná správa (klient -> server alebo server -> klient)
+	-- RemoteEvent: jednosmerná správa
 	Events = {
-		"DropBomb", -- klient: "zhodil som bombu" -> server overí a vyhodnotí
-		"BombHit", -- server -> klienti: zásah auta (efekty, body)
-		"Fire", -- klient: "vystrelil som" -> server overí
-		"MatchState", -- server -> klienti: zmena fázy zápasu
+		-- Bombardovanie
+		"DropBomb", -- klient -> server: „chcem zhodiť bombu“ (bez parametrov, polohu berie server)
+		"BombHit", -- server -> všetci: dopad (poloha, normála, VehicleId alebo nil, UserId, body)
+
+		-- Body
+		"ScoreChanged", -- server -> hráč: { score, hits, combo, gained }
+
+		-- Zbrane
+		"Fire", -- klient -> server: bod, kam hráč mieri (Vector3)
+		"Reload", -- klient -> server: „chcem nabiť“
+		"WeaponState", -- server -> hráč: { weapon, ammo, magazine, reloading }
+		"ShotFired", -- server -> všetci: odkiaľ a kam letela strela (pre efekt)
+
+		-- Zápas
+		"MatchState", -- server -> všetci: zmena fázy zápasu
 	},
 	-- RemoteFunction: otázka s odpoveďou (klient sa pýta servera)
 	Functions = {

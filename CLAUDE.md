@@ -15,6 +15,10 @@ Tento súbor si prečíta každá AI na začiatku každej session. Na projekte p
 4. Prečítaj najnovší report druhého vývojára v `docs/reports/`.
 5. Opýtaj sa človeka, či je Vývojár A alebo B (ak to nie je jasné z konverzácie).
 
+## Synchronizácia kódu do Studia
+
+Rojo spúšťa iba Vývojár A. Ak si AI Vývojára A a v `main` pribudol nový kód od B, ako prvé človeka preveď: `git checkout main`, `git pull`, `rojo serve`, v Studiu Rojo → Connect, Play a skopírovať Output. Výsledok zapíš do svojho reportu, aby B vedel, či jeho kód funguje.
+
 ## Počas práce
 
 - Pracuj na vlastnej vetve: `a/<úloha>` alebo `b/<úloha>`, napr. `b/flight-controller`. Do `main` sa dostane zmena iba cez Pull Request.

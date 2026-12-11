@@ -18,6 +18,7 @@ A aj B môžu pracovať naraz a nikto nemusí čakať na druhého:
 
 | ID | Úloha | Stav | Čaká na |
 | --- | --- | --- | --- |
+| A-000 | **Stála úloha:** po každom zlúčení do `main` → `git pull`, `rojo serve`, Connect, Play, Output zapísať do reportu | ČAKÁ | Rojo nainštalované |
 | A-001 | Odsúhlasiť `docs/CONTRACT.md` (alebo navrhnúť zmeny) | ČAKÁ | — |
 | A-001 | Vytvoriť hru BIRDPOCALYPSE (vlastník = kamarát), Team Create, dať B právo Edit | ČAKÁ | — |
 | A-001 | 3 dočasné autá v `Workspace/Vehicles` (stačia farebné Party) s tagom `Car` a atribútmi `VehicleId`, `PointValue` | ČAKÁ | — |
@@ -34,8 +35,12 @@ A aj B môžu pracovať naraz a nikto nemusí čakať na druhého:
 | --- | --- | --- | --- |
 | B-001 | Architektúra, Rojo projekt, Main skripty, RemoteService | NAPÍSANÉ | test v Studiu |
 | B-002 | Letový systém: FlightConfig, InputController, FlightController, CameraController (PC, mobil, gamepad) | NAPÍSANÉ | test v Studiu |
-| B-003 | Bombardovanie: BombController (klient) + BombService (server overuje zásah, cooldown) | ČAKÁ | B-002, A-001 autá |
-| B-004 | Body a kombo: ScoreService, jednoduchý HUD so skóre | ČAKÁ | B-003 |
+| B-003 | Bombardovanie: BombController (klient) + BombService (server overuje zásah, cooldown) | NAPÍSANÉ | test: A-000 + A-001 autá |
+| B-004 | Body a kombo: ScoreService, leaderstats, HUD | NAPÍSANÉ | test v Studiu |
 | B-005 | Let na modeli holuba (StarterCharacter), napojenie animácií | ČAKÁ | A-004, A-005 |
-| B-006 | Ochrana proti podvádzaniu pri lete (kontrola rýchlosti na serveri) | ČAKÁ | B-002 |
-| B-007 | Prvá zbraň: WeaponConfig, WeaponController, WeaponService | ČAKÁ | B-004 |
+| B-006 | Ochrana proti podvádzaniu pri lete (kontrola rýchlosti na serveri) | NAPÍSANÉ | test v Studiu |
+| B-007 | Prvá zbraň: WeaponConfig, WeaponController, WeaponService | NAPÍSANÉ | test v Studiu (2 hráči) |
+| B-008 | Eliminácie, spectator, MatchService (lobby, odpočet, víťaz) | ČAKÁ | test B-002 až B-007 |
+| B-009 | ZoneService: zmenšujúca sa bezpečná zóna | ČAKÁ | B-008, A-003 `ZoneCenter` |
+| B-010 | Odomykanie zbraní za zásahy + automatická zbraň | ČAKÁ | B-007 otestované |
+| B-011 | PlayerDataService: ukladanie XP a meny (DataStore) | ČAKÁ | B-008 |
