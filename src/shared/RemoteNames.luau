@@ -21,11 +21,16 @@ local RemoteNames = {
 		-- Zbrane
 		"Fire", -- klient -> server: bod, kam hráč mieri (Vector3)
 		"Reload", -- klient -> server: „chcem nabiť“
-		"WeaponState", -- server -> hráč: { weapon, ammo, magazine, reloading }
+		"CycleWeapon", -- klient -> server: „prepni na ďalšiu zbraň“
+		"WeaponState", -- server -> hráč: { weaponId, weapon, ammo, magazine, reloading, unlocked? }
 		"ShotFired", -- server -> všetci: odkiaľ a kam letela strela (pre efekt)
 
 		-- Zápas
-		"MatchState", -- server -> všetci: zmena fázy zápasu
+		"MatchState", -- server -> všetci: { phase, timeLeft, alive, playerCount, minPlayers, winner?, zone? }
+		"Elimination", -- server -> všetci: (meno obete, meno útočníka alebo nil, počet živých)
+
+		-- Trvalý postup
+		"ProfileChanged", -- server -> hráč: { xp, level, coins, wins, kills }
 	},
 	-- RemoteFunction: otázka s odpoveďou (klient sa pýta servera)
 	Functions = {

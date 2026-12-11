@@ -96,8 +96,8 @@ local function buildGui(): ScreenGui
 	return gui
 end
 
-local function showCombo(gained: number, combo: number)
-	comboLabel.Text = if combo > 1 then string.format("+%d   KOMBO ×%d!", gained, combo) else string.format("+%d", gained)
+local function showPopup(text: string)
+	comboLabel.Text = text
 	comboLabel.TextTransparency = 0
 	comboLabel.TextStrokeTransparency = 0.4
 	-- Po chvíli nápis plynulo zmizne
@@ -120,11 +120,18 @@ function HudController.Start()
 	scoreChanged.OnClientEvent:Connect(function(data: { score: number, hits: number, combo: number, gained: number })
 		scoreLabel.Text = string.format("Body: %d   Zásahy: %d", data.score, data.hits)
 		if data.gained > 0 then
-			showCombo(data.gained, data.combo)
+			showPopup(
+				if data.combo > 1
+					then string.format("+%d   KOMBO ×%d!", data.gained, data.combo)
+					else string.format("+%d", data.gained)
+			)
 		end
 	end)
 
 	WeaponController.OnStateChanged(function(state)
+		if state.unlocked then
+			showPopup("Odomknuté: " .. state.unlocked .. "!  (C = prepni)")
+		end
 		if state.reloading then
 			ammoLabel.Text = string.format("%s  nabíjam…", state.weapon)
 		else

@@ -1,7 +1,7 @@
 --!strict
 -- WeaponService (ModuleScript)
 -- Umiestnenie: ServerScriptService/Server/Services/WeaponService
--- Závislosti: Shared/Config/WeaponConfig, RemoteService
+-- Závislosti: Shared/Config/WeaponConfig, RemoteService, ScoreService
 --
 -- Ako funguje výstrel:
 --   1. Klient pošle iba bod, kam mieri (Vector3).
@@ -9,18 +9,28 @@
 --   3. Server sám vystrelí lúč z postavy hráča smerom k tomu bodu (+ rozptyl)
 --      a ak trafí inú postavu, ubere jej životy.
 --   4. Všetkým klientom pošle „ShotFired“, aby nakreslili stopu strely.
--- Klient teda nikdy nerozhoduje o poškodení – iba o tom, kam mieri.
+--
+-- Inventár: každý hráč vlastní zoznam zbraní a každá má vlastné náboje
+-- (inak by sa prepnutím dal obísť nábojový limit).
+-- Odomykanie: po X zásahoch áut v zápase (WeaponConfig.UnlockHits) dostane
+-- hráč novú zbraň a hneď ju má v ruke.
+--
+-- Útočníka si zapíšeme do atribútu obete („LastAttacker“), aby MatchService
+-- vedel, komu pripísať elimináciu.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local WeaponConfig = require(ReplicatedStorage.Shared.Config.WeaponConfig)
 local RemoteService = require(script.Parent.RemoteService)
+local ScoreService = require(script.Parent.ScoreService)
 
 type State = {
-	weapon: string,
-	ammo: number,
+	owned: { string },
+	ammo: { [string]: number },
+	current: string,
 	reloading: boolean,
+	reloadToken: number, -- zmení sa pri prepnutí zbrane = zruší rozbehnuté nabíjanie
 	lastShot: number,
 }
 
@@ -31,34 +41,46 @@ local weaponStateEvent: RemoteEvent
 local shotFiredEvent: RemoteEvent
 local random = Random.new()
 
-local function getWeapon(state: State): WeaponConfig.Weapon
-	return WeaponConfig.Weapons[state.weapon]
-end
-
-local function sendState(player: Player, state: State)
-	local weapon = getWeapon(state)
+local function sendState(player: Player, state: State, unlocked: string?)
+	local weapon = WeaponConfig.Weapons[state.current]
 	weaponStateEvent:FireClient(player, {
+		weaponId = state.current,
 		weapon = weapon.DisplayName,
-		ammo = state.ammo,
+		ammo = state.ammo[state.current],
 		magazine = weapon.Magazine,
 		reloading = state.reloading,
+		unlocked = unlocked,
 	})
 end
 
-local function giveWeapon(player: Player, weaponName: string)
-	local weapon = WeaponConfig.Weapons[weaponName]
-	if not weapon then
-		warn("[WeaponService] Neznáma zbraň: " .. weaponName)
-		return
-	end
+function WeaponService.ResetLoadout(player: Player)
+	local start = WeaponConfig.StartingWeapon
 	local state: State = {
-		weapon = weaponName,
-		ammo = weapon.Magazine,
+		owned = { start },
+		ammo = { [start] = WeaponConfig.Weapons[start].Magazine },
+		current = start,
 		reloading = false,
+		reloadToken = 0,
 		lastShot = -math.huge,
 	}
 	states[player] = state
 	sendState(player, state)
+end
+
+function WeaponService.GiveWeapon(player: Player, weaponId: string, equip: boolean?)
+	local state = states[player]
+	local weapon = WeaponConfig.Weapons[weaponId]
+	if not state or not weapon or table.find(state.owned, weaponId) then
+		return
+	end
+	table.insert(state.owned, weaponId)
+	state.ammo[weaponId] = weapon.Magazine
+	if equip then
+		state.current = weaponId
+		state.reloading = false
+		state.reloadToken += 1
+	end
+	sendState(player, state, weapon.DisplayName)
 end
 
 -- Kontrola, že klient poslal skutočný bod, nie nezmysel (NaN, nekonečno)
@@ -75,22 +97,44 @@ local function startReload(player: Player)
 	if not state or state.reloading then
 		return
 	end
-	local weapon = getWeapon(state)
-	if state.ammo >= weapon.Magazine then
+	local weaponId = state.current
+	local weapon = WeaponConfig.Weapons[weaponId]
+	if state.ammo[weaponId] >= weapon.Magazine then
 		return
 	end
 	state.reloading = true
+	state.reloadToken += 1
+	local token = state.reloadToken
 	sendState(player, state)
 
 	task.delay(weapon.ReloadTime, function()
-		-- Hráč mohol medzitým odísť alebo dostať inú zbraň
-		if states[player] ~= state then
+		-- Hráč mohol odísť, zomrieť (nový inventár) alebo prepnúť zbraň
+		if states[player] ~= state or state.reloadToken ~= token then
 			return
 		end
-		state.ammo = weapon.Magazine
+		state.ammo[weaponId] = weapon.Magazine
 		state.reloading = false
 		sendState(player, state)
 	end)
+end
+
+local function cycleWeapon(player: Player)
+	local state = states[player]
+	if not state or #state.owned < 2 then
+		return
+	end
+	-- Ďalšia vlastnená zbraň v poradí WeaponConfig.Order
+	local ordered = {}
+	for _, id in WeaponConfig.Order do
+		if table.find(state.owned, id) then
+			table.insert(ordered, id)
+		end
+	end
+	local index = table.find(ordered, state.current) or 0
+	state.current = ordered[index % #ordered + 1]
+	state.reloading = false
+	state.reloadToken += 1
+	sendState(player, state)
 end
 
 local function onFire(player: Player, target: unknown)
@@ -98,13 +142,13 @@ local function onFire(player: Player, target: unknown)
 	if not state or state.reloading or not isValidPoint(target) then
 		return
 	end
-	local weapon = getWeapon(state)
+	local weapon = WeaponConfig.Weapons[state.current]
 
 	local now = os.clock()
 	if now - state.lastShot < (1 / weapon.FireRate) * WeaponConfig.FireRateTolerance then
 		return
 	end
-	if state.ammo <= 0 then
+	if state.ammo[state.current] <= 0 then
 		startReload(player)
 		return
 	end
@@ -123,8 +167,9 @@ local function onFire(player: Player, target: unknown)
 		return
 	end
 
-	state.ammo -= 1
+	state.ammo[state.current] -= 1
 	state.lastShot = now
+
 	-- Rozptyl: smer mierne náhodne vychýlime
 	local spread = math.rad(weapon.Spread)
 	local direction = (
@@ -143,12 +188,23 @@ local function onFire(player: Player, target: unknown)
 		local model = result.Instance:FindFirstAncestorOfClass("Model")
 		local victim = model and model:FindFirstChildOfClass("Humanoid")
 		if victim and victim.Health > 0 then
+			victim:SetAttribute("LastAttacker", player.UserId)
+			victim:SetAttribute("LastAttackTime", now)
 			victim:TakeDamage(weapon.Damage)
 		end
 	end
 
 	shotFiredEvent:FireAllClients(origin, hitPosition, player.UserId)
 	sendState(player, state)
+end
+
+local function onHitRegistered(player: Player, hits: number)
+	for _, id in WeaponConfig.Order do
+		local weapon = WeaponConfig.Weapons[id]
+		if weapon.UnlockHits > 0 and hits >= weapon.UnlockHits then
+			WeaponService.GiveWeapon(player, id, true)
+		end
+	end
 end
 
 function WeaponService.Init() end
@@ -158,14 +214,16 @@ function WeaponService.Start()
 	shotFiredEvent = RemoteService.GetEvent("ShotFired")
 	RemoteService.GetEvent("Fire").OnServerEvent:Connect(onFire)
 	RemoteService.GetEvent("Reload").OnServerEvent:Connect(startReload)
+	RemoteService.GetEvent("CycleWeapon").OnServerEvent:Connect(cycleWeapon)
+	ScoreService.HitRegistered:Connect(onHitRegistered)
 
 	local function setup(player: Player)
-		-- Pri každom (re)spawne plný zásobník štartovej zbrane
+		-- Pri každom (re)spawne iba štartová zbraň s plným zásobníkom
 		player.CharacterAdded:Connect(function()
-			giveWeapon(player, WeaponConfig.StartingWeapon)
+			WeaponService.ResetLoadout(player)
 		end)
 		if player.Character then
-			giveWeapon(player, WeaponConfig.StartingWeapon)
+			WeaponService.ResetLoadout(player)
 		end
 	end
 	Players.PlayerAdded:Connect(setup)
@@ -176,8 +234,5 @@ function WeaponService.Start()
 		states[player] = nil
 	end)
 end
-
--- Neskôr ho zavolá systém odomykania (napr. po 10 zásahoch áut)
-WeaponService.GiveWeapon = giveWeapon
 
 return WeaponService

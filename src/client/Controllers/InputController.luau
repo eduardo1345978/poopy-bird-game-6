@@ -16,8 +16,8 @@
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 
-export type HoldAction = "Ascend" | "Descend" | "Boost"
-export type PressAction = "ToggleFly" | "DropBomb" | "Fire" | "Reload"
+export type HoldAction = "Ascend" | "Descend" | "Boost" | "Fire"
+export type PressAction = "ToggleFly" | "DropBomb" | "Fire" | "Reload" | "CycleWeapon"
 
 local InputController = {}
 
@@ -25,6 +25,7 @@ local held: { [string]: boolean } = {
 	Ascend = false,
 	Descend = false,
 	Boost = false,
+	Fire = false, -- Fire je aj „stlačená“ aj „držaná“ (automatické zbrane)
 }
 
 local pressListeners: { [string]: { () -> () } } = {
@@ -32,6 +33,7 @@ local pressListeners: { [string]: { () -> () } } = {
 	DropBomb = {},
 	Fire = {},
 	Reload = {},
+	CycleWeapon = {},
 }
 
 local controls: any = nil
@@ -58,9 +60,12 @@ end
 local function bindPress(action: PressAction, title: string, position: UDim2, ...: Enum.KeyCode | Enum.UserInputType)
 	ContextActionService:BindAction(action, function(_, inputState)
 		if inputState == Enum.UserInputState.Begin then
+			held[action] = true
 			for _, listener in pressListeners[action] do
 				task.spawn(listener)
 			end
+		elseif inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel then
+			held[action] = false
 		end
 		return Enum.ContextActionResult.Sink
 	end, true, ...)
@@ -89,6 +94,7 @@ function InputController.Init()
 	bindPress("DropBomb", "Bomba", corner(245, 130), Enum.KeyCode.E, Enum.KeyCode.ButtonL2)
 	bindPress("Fire", "Strel", corner(170, 130), Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
 	bindPress("Reload", "Nabi", corner(320, 200), Enum.KeyCode.R, Enum.KeyCode.ButtonX)
+	bindPress("CycleWeapon", "Zbraň", corner(395, 130), Enum.KeyCode.C, Enum.KeyCode.DPadRight)
 end
 
 function InputController.Start() end

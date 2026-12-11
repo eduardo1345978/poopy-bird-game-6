@@ -40,7 +40,18 @@ A aj B môžu pracovať naraz a nikto nemusí čakať na druhého:
 | B-005 | Let na modeli holuba (StarterCharacter), napojenie animácií | ČAKÁ | A-004, A-005 |
 | B-006 | Ochrana proti podvádzaniu pri lete (kontrola rýchlosti na serveri) | NAPÍSANÉ | test v Studiu |
 | B-007 | Prvá zbraň: WeaponConfig, WeaponController, WeaponService | NAPÍSANÉ | test v Studiu (2 hráči) |
-| B-008 | Eliminácie, spectator, MatchService (lobby, odpočet, víťaz) | ČAKÁ | test B-002 až B-007 |
-| B-009 | ZoneService: zmenšujúca sa bezpečná zóna | ČAKÁ | B-008, A-003 `ZoneCenter` |
-| B-010 | Odomykanie zbraní za zásahy + automatická zbraň | ČAKÁ | B-007 otestované |
-| B-011 | PlayerDataService: ukladanie XP a meny (DataStore) | ČAKÁ | B-008 |
+| B-008 | Eliminácie, spectator, MatchService (lobby, odpočet, víťaz) | NAPÍSANÉ | test v Studiu |
+| B-009 | ZoneService: zmenšujúca sa bezpečná zóna | NAPÍSANÉ | test; `ZoneCenter` od A voliteľné |
+| B-010 | Odomykanie zbraní za zásahy + samopal + ostreľovačka | NAPÍSANÉ | test v Studiu |
+| B-011 | PlayerDataService + ProgressionService (DataStore) | NAPÍSANÉ | test (API Services zapnuté) |
+| B-012 | Opravy podľa prvého testu v Studiu | ČAKÁ | report A s Outputom |
+| B-013 | Výsledková obrazovka, lepší spectator (prepínanie hráčov) | ČAKÁ | B-012 |
+| B-014 | Obchod s kozmetikou za mince (skiny, farby peria) | ČAKÁ | B-012, modely od A |
+| B-015 | Denné úlohy a achievementy | ČAKÁ | B-011 otestované |
+| B-016 | Mobilné rozloženie tlačidiel podľa testu v emulátore | ČAKÁ | B-012 |
+
+## Návrhy zmien zmluvy
+
+| Návrh | Od | Stav |
+| --- | --- | --- |
+| V `Workspace/Lobby` je SpawnLocation mimo arény (tam sa rodia mŕtvi a noví hráči) | B-008 | ČAKÁ NA SÚHLAS |

@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local BombConfig = require(ReplicatedStorage.Shared.Config.BombConfig)
 local ScoreConfig = require(ReplicatedStorage.Shared.Config.ScoreConfig)
+local Signal = require(ReplicatedStorage.Shared.Modules.Signal)
 local RemoteService = require(script.Parent.RemoteService)
 
 type Session = {
@@ -25,6 +26,10 @@ type Session = {
 }
 
 local ScoreService = {}
+
+-- Fire(player, hits, gained) po každom započítanom zásahu auta.
+-- Počúva ho WeaponService (odomykanie) a ProgressionService (XP).
+ScoreService.HitRegistered = Signal.new()
 
 local sessions: { [Player]: Session } = {}
 local scoreChanged: RemoteEvent
@@ -103,7 +108,23 @@ function ScoreService.AddCarHit(player: Player, car: Model): number
 		combo = session.combo,
 		gained = gained,
 	})
+	ScoreService.HitRegistered:Fire(player, session.hits, gained)
 	return gained
+end
+
+-- Na začiatku zápasu: body, zásahy a kombo od nuly (odomykanie platí pre jeden zápas)
+function ScoreService.ResetMatch(player: Player)
+	local session = sessions[player]
+	if not session then
+		return
+	end
+	session.score = 0
+	session.hits = 0
+	session.combo = 0
+	session.lastHitTime = -math.huge
+	session.scoreValue.Value = 0
+	session.hitsValue.Value = 0
+	scoreChanged:FireClient(player, { score = 0, hits = 0, combo = 0, gained = 0 })
 end
 
 function ScoreService.GetHits(player: Player): number
